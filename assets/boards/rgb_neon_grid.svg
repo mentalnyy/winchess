@@ -1,0 +1,44 @@
+<svg xmlns="http://w3.org" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <!-- Плавный горизонтальный RGB-перелив: Красный -> Жёлтый -> Зелёный -> Циан -> Синий -> Фиолетовый -> Красный -->
+    <linearGradient id="rgbHoriz" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff0055"/>
+      <stop offset="18%" stop-color="#facc15"/>
+      <stop offset="36%" stop-color="#22c55e"/>
+      <stop offset="54%" stop-color="#00f5d4"/>
+      <stop offset="72%" stop-color="#3b82f6"/>
+      <stop offset="88%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#ff0055"/>
+    </linearGradient>
+
+    <!-- Плавный вертикальный RGB-перелив -->
+    <linearGradient id="rgbVert" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="18%" stop-color="#3b82f6"/>
+      <stop offset="36%" stop-color="#00f5d4"/>
+      <stop offset="54%" stop-color="#22c55e"/>
+      <stop offset="72%" stop-color="#facc15"/>
+      <stop offset="88%" stop-color="#ff0055"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. Тёмные клетки -->
+  <rect x="0" y="0" width="100" height="100" fill="#182032"/><rect x="100" y="0" width="100" height="100" fill="#0a0d16"/><rect x="200" y="0" width="100" height="100" fill="#182032"/><rect x="300" y="0" width="100" height="100" fill="#0a0d16"/><rect x="400" y="0" width="100" height="100" fill="#182032"/><rect x="500" y="0" width="100" height="100" fill="#0a0d16"/><rect x="600" y="0" width="100" height="100" fill="#182032"/><rect x="700" y="0" width="100" height="100" fill="#0a0d16"/><rect x="0" y="100" width="100" height="100" fill="#0a0d16"/><rect x="100" y="100" width="100" height="100" fill="#182032"/><rect x="200" y="100" width="100" height="100" fill="#0a0d16"/><rect x="300" y="100" width="100" height="100" fill="#182032"/><rect x="400" y="100" width="100" height="100" fill="#0a0d16"/><rect x="500" y="100" width="100" height="100" fill="#182032"/><rect x="600" y="100" width="100" height="100" fill="#0a0d16"/><rect x="700" y="100" width="100" height="100" fill="#182032"/><rect x="0" y="200" width="100" height="100" fill="#182032"/><rect x="100" y="200" width="100" height="100" fill="#0a0d16"/><rect x="200" y="200" width="100" height="100" fill="#182032"/><rect x="300" y="200" width="100" height="100" fill="#0a0d16"/><rect x="400" y="200" width="100" height="100" fill="#182032"/><rect x="500" y="200" width="100" height="100" fill="#0a0d16"/><rect x="600" y="200" width="100" height="100" fill="#182032"/><rect x="700" y="200" width="100" height="100" fill="#0a0d16"/><rect x="0" y="300" width="100" height="100" fill="#0a0d16"/><rect x="100" y="300" width="100" height="100" fill="#182032"/><rect x="200" y="300" width="100" height="100" fill="#0a0d16"/><rect x="300" y="300" width="100" height="100" fill="#182032"/><rect x="400" y="300" width="100" height="100" fill="#0a0d16"/><rect x="500" y="300" width="100" height="100" fill="#182032"/><rect x="600" y="300" width="100" height="100" fill="#0a0d16"/><rect x="700" y="300" width="100" height="100" fill="#182032"/><rect x="0" y="400" width="100" height="100" fill="#182032"/><rect x="100" y="400" width="100" height="100" fill="#0a0d16"/><rect x="200" y="400" width="100" height="100" fill="#182032"/><rect x="300" y="400" width="100" height="100" fill="#0a0d16"/><rect x="400" y="400" width="100" height="100" fill="#182032"/><rect x="500" y="400" width="100" height="100" fill="#0a0d16"/><rect x="600" y="400" width="100" height="100" fill="#182032"/><rect x="700" y="400" width="100" height="100" fill="#0a0d16"/><rect x="0" y="500" width="100" height="100" fill="#0a0d16"/><rect x="100" y="500" width="100" height="100" fill="#182032"/><rect x="200" y="500" width="100" height="100" fill="#0a0d16"/><rect x="300" y="500" width="100" height="100" fill="#182032"/><rect x="400" y="500" width="100" height="100" fill="#0a0d16"/><rect x="500" y="500" width="100" height="100" fill="#182032"/><rect x="600" y="500" width="100" height="100" fill="#0a0d16"/><rect x="700" y="500" width="100" height="100" fill="#182032"/><rect x="0" y="600" width="100" height="100" fill="#182032"/><rect x="100" y="600" width="100" height="100" fill="#0a0d16"/><rect x="200" y="600" width="100" height="100" fill="#182032"/><rect x="300" y="600" width="100" height="100" fill="#0a0d16"/><rect x="400" y="600" width="100" height="100" fill="#182032"/><rect x="500" y="600" width="100" height="100" fill="#0a0d16"/><rect x="600" y="600" width="100" height="100" fill="#182032"/><rect x="700" y="600" width="100" height="100" fill="#0a0d16"/><rect x="0" y="700" width="100" height="100" fill="#0a0d16"/><rect x="100" y="700" width="100" height="100" fill="#182032"/><rect x="200" y="700" width="100" height="100" fill="#0a0d16"/><rect x="300" y="700" width="100" height="100" fill="#182032"/><rect x="400" y="700" width="100" height="100" fill="#0a0d16"/><rect x="500" y="700" width="100" height="100" fill="#182032"/><rect x="600" y="700" width="100" height="100" fill="#0a0d16"/><rect x="700" y="700" width="100" height="100" fill="#182032"/>
+
+  <!-- 2. Переливающиеся RGB-линии между всеми 64 клетками -->
+  <rect x="0" y="98" width="800" height="4" fill="url(#rgbHoriz)" fill-opacity="0.28"/><rect x="0" y="99.25" width="800" height="1.5" fill="url(#rgbHoriz)" fill-opacity="0.88"/><rect x="98" y="0" width="4" height="800" fill="url(#rgbVert)" fill-opacity="0.28"/><rect x="99.25" y="0" width="1.5" height="800" fill="url(#rgbVert)" fill-opacity="0.88"/><rect x="0" y="198" width="800" height="4" fill="url(#rgbHoriz)" fill-opacity="0.28"/><rect x="0" y="199.25" width="800" height="1.5" fill="url(#rgbHoriz)" fill-opacity="0.88"/><rect x="198" y="0" width="4" height="800" fill="url(#rgbVert)" fill-opacity="0.28"/><rect x="199.25" y="0" width="1.5" height="800" fill="url(#rgbVert)" fill-opacity="0.88"/><rect x="0" y="298" width="800" height="4" fill="url(#rgbHoriz)" fill-opacity="0.28"/><rect x="0" y="299.25" width="800" height="1.5" fill="url(#rgbHoriz)" fill-opacity="0.88"/><rect x="298" y="0" width="4" height="800" fill="url(#rgbVert)" fill-opacity="0.28"/><rect x="299.25" y="0" width="1.5" height="800" fill="url(#rgbVert)" fill-opacity="0.88"/><rect x="0" y="398" width="800" height="4" fill="url(#rgbHoriz)" fill-opacity="0.28"/><rect x="0" y="399.25" width="800" height="1.5" fill="url(#rgbHoriz)" fill-opacity="0.88"/><rect x="398" y="0" width="4" height="800" fill="url(#rgbVert)" fill-opacity="0.28"/><rect x="399.25" y="0" width="1.5" height="800" fill="url(#rgbVert)" fill-opacity="0.88"/><rect x="0" y="498" width="800" height="4" fill="url(#rgbHoriz)" fill-opacity="0.28"/><rect x="0" y="499.25" width="800" height="1.5" fill="url(#rgbHoriz)" fill-opacity="0.88"/><rect x="498" y="0" width="4" height="800" fill="url(#rgbVert)" fill-opacity="0.28"/><rect x="499.25" y="0" width="1.5" height="800" fill="url(#rgbVert)" fill-opacity="0.88"/><rect x="0" y="598" width="800" height="4" fill="url(#rgbHoriz)" fill-opacity="0.28"/><rect x="0" y="599.25" width="800" height="1.5" fill="url(#rgbHoriz)" fill-opacity="0.88"/><rect x="598" y="0" width="4" height="800" fill="url(#rgbVert)" fill-opacity="0.28"/><rect x="599.25" y="0" width="1.5" height="800" fill="url(#rgbVert)" fill-opacity="0.88"/><rect x="0" y="698" width="800" height="4" fill="url(#rgbHoriz)" fill-opacity="0.28"/><rect x="0" y="699.25" width="800" height="1.5" fill="url(#rgbHoriz)" fill-opacity="0.88"/><rect x="698" y="0" width="4" height="800" fill="url(#rgbVert)" fill-opacity="0.28"/><rect x="699.25" y="0" width="1.5" height="800" fill="url(#rgbVert)" fill-opacity="0.88"/>
+
+  <!-- 3. Внешняя RGB-рамка по периметру доски (с ореолом) -->
+  <rect x="0" y="0" width="800" height="7" fill="url(#rgbHoriz)" fill-opacity="0.35"/>
+  <rect x="0" y="0" width="800" height="3.5" fill="url(#rgbHoriz)"/>
+
+  <rect x="0" y="793" width="800" height="7" fill="url(#rgbHoriz)" fill-opacity="0.35"/>
+  <rect x="0" y="796.5" width="800" height="3.5" fill="url(#rgbHoriz)"/>
+
+  <rect x="0" y="0" width="7" height="800" fill="url(#rgbVert)" fill-opacity="0.35"/>
+  <rect x="0" y="0" width="3.5" height="800" fill="url(#rgbVert)"/>
+
+  <rect x="793" y="0" width="7" height="800" fill="url(#rgbVert)" fill-opacity="0.35"/>
+  <rect x="796.5" y="0" width="3.5" height="800" fill="url(#rgbVert)"/>
+</svg>

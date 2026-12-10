@@ -1,0 +1,19 @@
+<svg xmlns="http://w3.org" width="45" height="45" viewBox="0 0 45 45">
+
+<defs>
+  <linearGradient id="nyBodyW" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#ffffff"/>
+    <stop offset="40%" stop-color="#fef3c7"/>
+    <stop offset="80%" stop-color="#fcd34d"/>
+    <stop offset="100%" stop-color="#f59e0b"/>
+  </linearGradient>
+  <linearGradient id="nyBodyB" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#166534"/>
+    <stop offset="50%" stop-color="#14532d"/>
+    <stop offset="100%" stop-color="#052e16"/>
+  </linearGradient>
+</defs>
+
+<g fill="none" fill-rule="evenodd" stroke="#fde047" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" stroke-opacity="0.28"><path stroke-linecap="butt" d="M9 39h27v-3H9zm3.5-7 1.5-2.5h17l1.5 2.5zm-.5 4v-4h21v4z"/><path stroke-linecap="butt" stroke-linejoin="miter" d="M14 29.5v-13h17v13z"/><path stroke-linecap="butt" d="M14 16.5 11 14h23l-3 2.5zM11 14V9h4v2h5V9h5v2h5V9h4v5z"/><path fill="none" stroke="#f8fafc" stroke-linejoin="miter" stroke-width="1" d="M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23"/></g>
+<g fill="url(#nyBodyB)" fill-rule="evenodd" stroke="#fde047" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path stroke-linecap="butt" d="M9 39h27v-3H9zm3.5-7 1.5-2.5h17l1.5 2.5zm-.5 4v-4h21v4z"/><path stroke-linecap="butt" stroke-linejoin="miter" d="M14 29.5v-13h17v13z"/><path stroke-linecap="butt" d="M14 16.5 11 14h23l-3 2.5zM11 14V9h4v2h5V9h5v2h5V9h4v5z"/><path fill="none" stroke="#f8fafc" stroke-linejoin="miter" stroke-width="1" d="M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23"/></g>
+</svg>

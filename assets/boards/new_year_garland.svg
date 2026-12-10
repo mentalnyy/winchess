@@ -1,0 +1,97 @@
+<svg xmlns="http://w3.org" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="nyLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7efe2"/>
+      <stop offset="100%" stop-color="#e6d6bc"/>
+    </linearGradient>
+    <linearGradient id="nyDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b4332"/>
+      <stop offset="100%" stop-color="#102a1f"/>
+    </linearGradient>
+
+    <radialGradient id="glowRed" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff4d6d" stop-opacity="1.0"/>
+      <stop offset="45%" stop-color="#ef4444" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="1.0"/>
+      <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="1.0"/>
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGreen" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#bbf7d0" stop-opacity="1.0"/>
+      <stop offset="45%" stop-color="#22c55e" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPurple" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f3e8ff" stop-opacity="1.0"/>
+      <stop offset="45%" stop-color="#c084fc" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="nyGrid" width="200" height="200" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="100" height="100" fill="url(#nyLight)"/>
+      <rect x="100" y="0" width="100" height="100" fill="url(#nyDark)"/>
+      <rect x="0" y="100" width="100" height="100" fill="url(#nyDark)"/>
+      <rect x="100" y="100" width="100" height="100" fill="url(#nyLight)"/>
+    </pattern>
+  </defs>
+
+  <!-- 1. Ровная сетка 800x800 -->
+  <rect width="800" height="800" fill="url(#nyGrid)"/>
+  <rect x="2" y="2" width="796" height="796" fill="none" stroke="#f59e0b" stroke-opacity="0.7" stroke-width="4"/>
+
+  <!-- 2. ВЕРХНЯЯ ДУГА ГИРЛЯНДЫ -->
+  <path d="M 0 2 Q 400 32 800 2" fill="none" stroke="#090d0b" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="55" cy="8" r="12" fill="url(#glowRed)"/><circle cx="55" cy="8" r="4.2" fill="#ff4d6d"/>
+  <circle cx="130" cy="12" r="12" fill="url(#glowGold)"/><circle cx="130" cy="12" r="4.2" fill="#fde047"/>
+  <circle cx="215" cy="16" r="12" fill="url(#glowCyan)"/><circle cx="215" cy="16" r="4.2" fill="#38bdf8"/>
+  <circle cx="305" cy="18" r="12" fill="url(#glowGreen)"/><circle cx="305" cy="18" r="4.2" fill="#4ade80"/>
+  <circle cx="400" cy="19" r="13" fill="url(#glowPurple)"/><circle cx="400" cy="19" r="4.5" fill="#d8b4fe"/>
+  <circle cx="495" cy="18" r="12" fill="url(#glowRed)"/><circle cx="495" cy="18" r="4.2" fill="#ff4d6d"/>
+  <circle cx="585" cy="16" r="12" fill="url(#glowGold)"/><circle cx="585" cy="16" r="4.2" fill="#fde047"/>
+  <circle cx="670" cy="12" r="12" fill="url(#glowCyan)"/><circle cx="670" cy="12" r="4.2" fill="#38bdf8"/>
+  <circle cx="745" cy="8" r="12" fill="url(#glowGreen)"/><circle cx="745" cy="8" r="4.2" fill="#4ade80"/>
+
+  <!-- 3. НИЖНЯЯ ДУГА ГИРЛЯНДЫ -->
+  <path d="M 0 798 Q 400 768 800 798" fill="none" stroke="#090d0b" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="55" cy="792" r="12" fill="url(#glowCyan)"/><circle cx="55" cy="792" r="4.2" fill="#38bdf8"/>
+  <circle cx="130" cy="788" r="12" fill="url(#glowPurple)"/><circle cx="130" cy="788" r="4.2" fill="#d8b4fe"/>
+  <circle cx="215" cy="784" r="12" fill="url(#glowRed)"/><circle cx="215" cy="784" r="4.2" fill="#ff4d6d"/>
+  <circle cx="305" cy="782" r="12" fill="url(#glowGold)"/><circle cx="305" cy="782" r="4.2" fill="#fde047"/>
+  <circle cx="400" cy="781" r="13" fill="url(#glowGreen)"/><circle cx="400" cy="781" r="4.5" fill="#4ade80"/>
+  <circle cx="495" cy="782" r="12" fill="url(#glowCyan)"/><circle cx="495" cy="782" r="4.2" fill="#38bdf8"/>
+  <circle cx="585" cy="784" r="12" fill="url(#glowPurple)"/><circle cx="585" cy="784" r="4.2" fill="#d8b4fe"/>
+  <circle cx="670" cy="788" r="12" fill="url(#glowRed)"/><circle cx="670" cy="788" r="4.2" fill="#ff4d6d"/>
+  <circle cx="745" cy="792" r="12" fill="url(#glowGold)"/><circle cx="745" cy="792" r="4.2" fill="#fde047"/>
+
+  <!-- 4. ЛЕВАЯ ДУГА ГИРЛЯНДЫ -->
+  <path d="M 2 0 Q 32 400 2 800" fill="none" stroke="#090d0b" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="8" cy="55" r="12" fill="url(#glowGold)"/><circle cx="8" cy="55" r="4.2" fill="#fde047"/>
+  <circle cx="12" cy="130" r="12" fill="url(#glowGreen)"/><circle cx="12" cy="130" r="4.2" fill="#4ade80"/>
+  <circle cx="16" cy="215" r="12" fill="url(#glowPurple)"/><circle cx="16" cy="215" r="4.2" fill="#d8b4fe"/>
+  <circle cx="18" cy="305" r="12" fill="url(#glowRed)"/><circle cx="18" cy="305" r="4.2" fill="#ff4d6d"/>
+  <circle cx="19" cy="400" r="13" fill="url(#glowCyan)"/><circle cx="19" cy="400" r="4.5" fill="#38bdf8"/>
+  <circle cx="18" cy="495" r="12" fill="url(#glowGold)"/><circle cx="18" cy="495" r="4.2" fill="#fde047"/>
+  <circle cx="16" cy="585" r="12" fill="url(#glowGreen)"/><circle cx="16" cy="585" r="4.2" fill="#4ade80"/>
+  <circle cx="12" cy="670" r="12" fill="url(#glowPurple)"/><circle cx="12" cy="670" r="4.2" fill="#d8b4fe"/>
+  <circle cx="8" cy="745" r="12" fill="url(#glowRed)"/><circle cx="8" cy="745" r="4.2" fill="#ff4d6d"/>
+
+  <!-- 5. ПРАВАЯ ДУГА ГИРЛЯНДЫ -->
+  <path d="M 798 0 Q 768 400 798 800" fill="none" stroke="#090d0b" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="792" cy="55" r="12" fill="url(#glowPurple)"/><circle cx="792" cy="55" r="4.2" fill="#d8b4fe"/>
+  <circle cx="788" cy="130" r="12" fill="url(#glowCyan)"/><circle cx="788" cy="130" r="4.2" fill="#38bdf8"/>
+  <circle cx="784" cy="215" r="12" fill="url(#glowGold)"/><circle cx="784" cy="215" r="4.2" fill="#fde047"/>
+  <circle cx="782" cy="305" r="12" fill="url(#glowGreen)"/><circle cx="782" cy="305" r="4.2" fill="#4ade80"/>
+  <circle cx="781" cy="400" r="13" fill="url(#glowRed)"/><circle cx="781" cy="400" r="4.5" fill="#ff4d6d"/>
+  <circle cx="782" cy="495" r="12" fill="url(#glowPurple)"/><circle cx="782" cy="495" r="4.2" fill="#d8b4fe"/>
+  <circle cx="784" cy="585" r="12" fill="url(#glowCyan)"/><circle cx="784" cy="585" r="4.2" fill="#38bdf8"/>
+  <circle cx="788" cy="670" r="12" fill="url(#glowGold)"/><circle cx="788" cy="670" r="4.2" fill="#fde047"/>
+  <circle cx="792" cy="745" r="12" fill="url(#glowGreen)"/><circle cx="792" cy="745" r="4.2" fill="#4ade80"/>
+</svg>

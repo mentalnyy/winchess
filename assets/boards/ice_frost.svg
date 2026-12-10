@@ -1,0 +1,127 @@
+<svg xmlns="http://w3.org" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <!-- Ледяные голубые светлые клетки -->
+    <linearGradient id="realIceLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bae6fd"/>
+      <stop offset="50%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+
+    <!-- Глубокие чёрные тёмные клетки -->
+    <linearGradient id="realIceDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#131c2e"/>
+      <stop offset="55%" stop-color="#0b111e"/>
+      <stop offset="100%" stop-color="#050810"/>
+    </linearGradient>
+
+    <!-- Стеклянный диагональный блик -->
+    <linearGradient id="glassGlare" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="38%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.24"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+
+    <!-- Морозный иней по периметру -->
+    <radialGradient id="frostVignette" cx="50%" cy="50%" r="68%">
+      <stop offset="65%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="88%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.35"/>
+    </radialGradient>
+
+    <pattern id="realIceGrid" width="200" height="200" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="100" height="100" fill="url(#realIceLight)"/>
+      <rect x="100" y="0" width="100" height="100" fill="url(#realIceDark)"/>
+      <rect x="0" y="100" width="100" height="100" fill="url(#realIceDark)"/>
+      <rect x="100" y="100" width="100" height="100" fill="url(#realIceLight)"/>
+      <rect x="0" y="0" width="100" height="100" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.9"/>
+      <rect x="100" y="0" width="100" height="100" fill="none" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="0.9"/>
+    </pattern>
+
+    <!-- Единая группа всех трещин -->
+    <g id="allCracks" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Магистральная трещина №1 -->
+      <polyline points="18,65 78,112 124,105 178,162 238,176 285,236 346,258 398,325 462,352 518,415 585,438 642,508 710,542 782,615" stroke-width="1.8"/>
+      <polyline points="124,105 156,68 198,52 232,24" stroke-width="1.2"/>
+      <polyline points="178,162 152,215 172,268 148,312" stroke-width="1.2"/>
+      <polyline points="285,236 328,195 378,188 415,148" stroke-width="1.3"/>
+      <polyline points="346,258 318,315 335,368 302,412" stroke-width="1.1"/>
+      <polyline points="462,352 515,312 568,322 618,282" stroke-width="1.3"/>
+      <polyline points="518,415 485,472 505,528 475,575" stroke-width="1.2"/>
+      <polyline points="642,508 688,468 742,475 785,442" stroke-width="1.1"/>
+
+      <!-- Магистральная трещина №2 -->
+      <polyline points="765,38 702,94 648,88 592,148 528,172 478,238 412,268 368,342 298,382 248,452 182,488 132,562 68,612 22,685" stroke-width="1.7"/>
+      <polyline points="648,88 618,45 572,28" stroke-width="1.1"/>
+      <polyline points="592,148 632,195 615,248 648,292" stroke-width="1.2"/>
+      <polyline points="478,238 432,198 388,215" stroke-width="1.0"/>
+      <polyline points="368,342 415,388 398,442 432,485" stroke-width="1.2"/>
+      <polyline points="248,452 195,418 148,432 105,395" stroke-width="1.2"/>
+      <polyline points="182,488 212,545 192,598 225,645" stroke-width="1.1"/>
+
+      <!-- Очаг ударных трещин-паутинки в левом нижнем секторе -->
+      <polyline points="165,665 118,632 72,642 32,615" stroke-width="1.3"/>
+      <polyline points="165,665 142,718 158,765 135,792" stroke-width="1.3"/>
+      <polyline points="165,665 218,688 265,672 315,705 368,692" stroke-width="1.4"/>
+      <polyline points="165,665 208,618 258,625 298,585" stroke-width="1.2"/>
+      <polyline points="118,632 152,615 208,618" stroke-width="0.9"/>
+      <polyline points="208,618 228,655 218,688" stroke-width="0.9"/>
+      <polyline points="142,718 188,712 218,688" stroke-width="0.9"/>
+
+      <!-- Очаг ударных трещин-паутинки в правом верхнем секторе -->
+      <polyline points="665,195 715,168 762,178 792,152" stroke-width="1.3"/>
+      <polyline points="665,195 695,248 678,298 712,345" stroke-width="1.3"/>
+      <polyline points="665,195 612,218 565,205 518,242" stroke-width="1.2"/>
+      <polyline points="695,248 652,258 612,218" stroke-width="0.9"/>
+
+      <!-- Дополнительные локальные трещины -->
+      <polyline points="355,72 385,118 368,158 402,195" stroke-width="1.2"/>
+      <polyline points="42,315 95,338 132,318 175,352" stroke-width="1.2"/>
+      <polyline points="615,745 572,698 588,652 545,612 562,568" stroke-width="1.3"/>
+      <polyline points="745,738 692,705 648,722" stroke-width="1.1"/>
+      <polyline points="392,768 425,718 408,668 448,625" stroke-width="1.2"/>
+    </g>
+  </defs>
+
+  <!-- 1. Базовые ледяные плиты (голубые + чёрные) -->
+  <rect width="800" height="800" fill="url(#realIceGrid)"/>
+
+  <!-- 2. Тёмная тень глубины раскола -->
+  <use href="#allCracks" x="1.5" y="1.5" stroke="#020617" stroke-opacity="0.55"/>
+  <!-- Вторичный ледяной отблеск -->
+  <use href="#allCracks" x="-1.0" y="-0.8" stroke="#0284c7" stroke-opacity="0.35"/>
+  <!-- Яркая белая кромка свежего скола -->
+  <use href="#allCracks" x="0" y="0" stroke="#ffffff" stroke-opacity="0.82"/>
+
+  <!-- 3. Тонкие царапины от коньков поверх трещин -->
+  <g fill="none" stroke="#ffffff" stroke-linecap="round">
+    <path d="M 110 650 Q 330 470 690 140" stroke-opacity="0.32" stroke-width="1.2"/>
+    <path d="M 118 658 Q 338 478 698 148" stroke-opacity="0.18" stroke-width="0.8"/>
+    <path d="M 185 110 Q 420 305 665 625" stroke-opacity="0.26" stroke-width="1.1"/>
+    <path d="M 280 710 Q 465 565 745 315" stroke-opacity="0.22" stroke-width="0.9"/>
+    <path d="M 75 385 Q 255 285 455 95" stroke-opacity="0.22" stroke-width="0.9"/>
+  </g>
+
+  <!-- 4. Застывшие пузырьки воздуха вдоль трещин -->
+  <g fill="#ffffff" fill-opacity="0.6">
+    <circle cx="172" cy="158" r="1.5"/>
+    <circle cx="182" cy="168" r="1.0"/>
+    <circle cx="280" cy="230" r="1.6"/>
+    <circle cx="394" cy="320" r="1.4"/>
+    <circle cx="468" cy="358" r="1.7"/>
+    <circle cx="585" cy="434" r="1.5"/>
+    <circle cx="588" cy="144" r="1.4"/>
+    <circle cx="472" cy="234" r="1.6"/>
+    <circle cx="292" cy="378" r="1.5"/>
+    <circle cx="165" cy="665" r="2.0"/>
+    <circle cx="665" cy="195" r="2.0"/>
+  </g>
+
+  <!-- 5. Стеклянный блик и морозный иней по краям -->
+  <polygon points="0,180 180,0 520,0 0,520" fill="url(#glassGlare)"/>
+  <rect width="800" height="800" fill="url(#frostVignette)"/>
+
+  <!-- 6. Ледяная фаска по периметру -->
+  <rect x="1.5" y="1.5" width="797" height="797" fill="none" stroke="#7dd3fc" stroke-opacity="0.75" stroke-width="3"/>
+</svg>
