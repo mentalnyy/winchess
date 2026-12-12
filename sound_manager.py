@@ -21,7 +21,7 @@ def set_sound_enabled(enabled: bool):
 
 
 def _find_sounds_dir():
-    base_dir = os.path.dirname(os.path.abspath(__file__))
+    from models import get_app_dir as _gad; base_dir = _gad()
     candidates = [
         os.path.join(base_dir, "assets", "sounds"),
         os.path.join(os.path.dirname(base_dir), "assets", "sounds"),
