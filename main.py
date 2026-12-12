@@ -810,6 +810,17 @@ class MainWindow(QMainWindow):
 
     def open_topic(self, topic):
         self.current_topic = topic
+        if topic.get("id") == "sparring_choose_opening":
+            self.catalog_screen.sparring_picker_mode = True
+            self.catalog_screen.sparring_picker_side = None
+            self.catalog_screen.refresh()
+            return
+        if topic.get("section") == "sparring" and topic.get("tasks"):
+            import random
+            self.board_screen.back_btn.setText("← Назад в спарринг")
+            self.open_task(random.choice(topic["tasks"]))
+            return
+        self.board_screen.back_btn.setText("← Назад к задачам")
         self.topic_screen.load_topic(topic)
         self.stack.setCurrentIndex(1); self._update_tree_console_visibility()
 
@@ -865,10 +876,18 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentIndex(0); self._update_tree_console_visibility()
 
     def go_back_to_topic(self):
+        if self.current_topic and self.current_topic.get("section") == "sparring":
+            self.go_back_to_catalog()
+            return
         self.topic_screen.load_topic(self.current_topic)
         self.stack.setCurrentIndex(1); self._update_tree_console_visibility()
 
     def next_task(self):
+        if self.current_topic and self.current_topic.get("section") == "sparring" and self.current_topic.get("tasks"):
+            import random
+            pool = [t for t in self.current_topic["tasks"] if t is not self.current_task] or self.current_topic["tasks"]
+            self.open_task(random.choice(pool))
+            return
         if not self.current_topic or not self.current_task:
             return
         tasks = self.current_topic["tasks"]
@@ -1068,5 +1087,4 @@ if __name__ == "__main__":
     window = MainWindow()
     window.show()
     sys.exit(app.exec())
-
 
