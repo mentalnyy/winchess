@@ -80,6 +80,7 @@ class ChessBoardWidget(QWidget):
         self.selected_piece_idx = None
         self.user_circles = set()
         self.user_arrows = set()
+        self._hint_stage = 0
         self.rmb_start = None
         self.end_badge = None
         self.badge_scale = 0.0
@@ -125,7 +126,6 @@ class ChessBoardWidget(QWidget):
 
     def set_task(self, start, stars, max_moves, piece_type="R", extra_pieces=None, enemies=None, en_passant=False, setup=None, script=None, end_badge=None, player_color="white", flipped=False):
         self.player_color = player_color
-        self.player_color = player_color
         self.is_flipped = flipped or (player_color == "black")
 
 
@@ -162,8 +162,32 @@ class ChessBoardWidget(QWidget):
         self.history = []
         self.history_idx = -1
         self._record_history()
-        self.show_coach_arrow = any('comment' in s for s in self.script)
+        in_openings = False
+        curr_w = self.parent()
+        while curr_w is not None:
+            if getattr(curr_w, "current_topic", None) and curr_w.current_topic.get("section") == "openings":
+                in_openings = True
+                break
+            curr_w = curr_w.parent()
+        self.show_coach_arrow = in_openings and any('comment' in s for s in self.script)
         self._memory_round_pending = self.show_coach_arrow
+        in_sparring = False
+        cw = self.parent()
+        while cw is not None:
+            if getattr(cw, "current_topic", None) and cw.current_topic.get("section") == "sparring":
+                in_sparring = True
+                break
+            cw = cw.parent()
+        self.bot_freeplay_mode = in_sparring
+        self._bot_thinking = False
+        self._sparring_uci_hist = list()
+        self._sparring_bot_phase = False
+        if player_color == "black" and extra_pieces:
+            em = {tuple(p["pos"]): (p["color"], p["type"]) for p in extra_pieces}
+            if em.get((4, 4)) == ("white", "P") and (6, 4) not in em:
+                self._sparring_uci_hist.append("e2e4")
+            elif em.get((4, 3)) == ("white", "P") and (6, 3) not in em:
+                self._sparring_uci_hist.append("d2d4")
         self._last_task_args = (start, stars, max_moves, piece_type, extra_pieces, enemies, en_passant, setup, script, end_badge, player_color, flipped)
         self.task_end_badge = end_badge
         self.user_circles = set()
@@ -198,6 +222,62 @@ class ChessBoardWidget(QWidget):
             curr = curr.parent()
         self.update()
 
+
+    def request_hint(self):
+        """1-й клик: жёлтый кружок на нужной фигуре. 2-й клик: зелёная стрелка хода."""
+        if self.is_finished or self.is_lost:
+            return
+        move_pair = None
+        if getattr(self, "bot_freeplay_mode", False):
+            my_col = getattr(self, "player_color", "white")
+            if not getattr(self, "_sparring_bot_phase", False) and hasattr(self, "_cached_op_trees"):
+                FILES_H = "abcdefgh"
+                cur_th = None
+                cw_h = self.parent()
+                while cw_h is not None:
+                    if getattr(cw_h, "current_topic", None):
+                        cur_th = cw_h.current_topic
+                        break
+                    cw_h = cw_h.parent()
+                tk_h = cur_th.get("id", "all") if cur_th else "all"
+                tr = self._cached_op_trees.get(tk_h) or next(iter(self._cached_op_trees.values()), {})
+                from sparring_engine import board_signature as _bsig3
+                bmap_h = {tuple(p["pos"]): (p["color"], p["type"]) for p in self.pieces}
+                opts = tr.get(_bsig3(bmap_h), [])
+                if opts:
+                    u = opts[0][0]
+                    move_pair = ((8 - int(u[1]), FILES_H.index(u[0])), (8 - int(u[3]), FILES_H.index(u[2])))
+            if not move_pair:
+                from sparring_engine import find_bot_move
+                bm = find_bot_move(self.pieces, my_col, depth=2)
+                if bm:
+                    move_pair = (tuple(bm[0]), tuple(bm[1]))
+        elif self.script and self.script_step < len(self.script):
+            st = self.script[self.script_step]
+            move_pair = (tuple(st["from"]), tuple(st["to"]))
+        elif getattr(self, "stars", None):
+            star_sq = tuple(self.stars[0])
+            for p in self.pieces:
+                if p["color"] == getattr(self, "player_color", "white"):
+                    sr, sc = tuple(p["pos"])
+                    if self.is_legal_move(p, sr, sc, star_sq[0], star_sq[1]):
+                        move_pair = ((sr, sc), star_sq)
+                        break
+        if not move_pair:
+            return
+        src, dst = move_pair
+        stage = getattr(self, "_hint_stage", 0)
+        if stage == 0:
+            self.user_circles.clear()
+            self.user_arrows.clear()
+            self.user_circles.add((src, "yellow"))
+            self._hint_stage = 1
+        else:
+            self.user_circles.add((src, "yellow"))
+            self.user_arrows.add((src, dst, "green"))
+            self._hint_stage = 2
+        self.update()
+
     def _record_history(self):
         snap = {
             "pieces": copy.deepcopy(self.pieces),
@@ -210,6 +290,7 @@ class ChessBoardWidget(QWidget):
         }
         if self.history_idx < len(self.history) - 1:
             self.history = self.history[: self.history_idx + 1]
+        self._hint_stage = 0
         self.history.append(snap)
         self.history_idx = len(self.history) - 1
 
@@ -973,7 +1054,7 @@ class ChessBoardWidget(QWidget):
             piece = self.pieces[self.selected_piece_idx]
             sr, sc = piece["pos"]
             if self.is_legal_move(piece, sr, sc, r, c):
-                if self.moves >= self.max_moves:
+                if not getattr(self, "bot_freeplay_mode", False) and self.moves >= self.max_moves:
                     self.is_lost = True
                     play_sound("error")
                     self.update()
@@ -985,6 +1066,181 @@ class ChessBoardWidget(QWidget):
 
                 piece["pos"] = (r, c)
                 self.moves += 1
+
+                if getattr(self, "bot_freeplay_mode", False):
+                    if getattr(self, "_bot_thinking", False):
+                        piece["pos"] = (sr, sc)
+                        self.moves -= 1
+                        return
+                    from sparring_engine import find_bot_move, get_legal_moves, _in_check
+                    bmap_prev = {tuple(p["pos"]): (p["color"], p["type"]) for p in self.pieces if p is not piece}
+                    bmap_prev[(sr, sc)] = (my_color, piece["type"])
+                    if ((sr, sc), (r, c)) not in get_legal_moves(bmap_prev, my_color):
+                        piece["pos"] = (sr, sc)
+                        self.moves -= 1
+                        play_sound("wrong")
+                        self.selected_piece_idx = None
+                        self.update()
+                        return
+                    if not getattr(self, "_sparring_bot_phase", False):
+                        FILES_C = "abcdefgh"
+                        my_u_chk = f"{FILES_C[sc]}{8 - sr}{FILES_C[c]}{8 - r}"
+                        from models import TOPICS as _ALL_T2
+                        from sparring_engine import build_opening_tree
+                        cur_top2 = None
+                        cw_t2 = self.parent()
+                        while cw_t2 is not None:
+                            if getattr(cw_t2, "current_topic", None):
+                                cur_top2 = cw_t2.current_topic
+                                break
+                            cw_t2 = cw_t2.parent()
+                        tid_k2 = cur_top2.get("id", "all") if cur_top2 else "all"
+                        if not hasattr(self, "_cached_op_trees"):
+                            self._cached_op_trees = {}
+                        if tid_k2 not in self._cached_op_trees:
+                            src_t2 = [t for t in _ALL_T2 if t.get("id") == tid_k2.replace("sparring_only_", "", 1)] if tid_k2.startswith("sparring_only_") else _ALL_T2
+                            self._cached_op_trees[tid_k2] = build_opening_tree(src_t2)
+                        from sparring_engine import board_signature as _bsig
+                        expected = self._cached_op_trees[tid_k2].get(_bsig(bmap_prev), [])
+                        if expected and my_u_chk not in {x[0] for x in expected}:
+                            # Если ход легальный, но выходит за пределы записанной ветки — не блокируем игрока, а переводим в партию с ботом!
+                            self._sparring_bot_phase = True
+                            cw_msg = self.parent()
+                            while cw_msg is not None:
+                                if hasattr(cw_msg, "rule_label"):
+                                    cw_msg.rule_label.setText("⚡ Вы вышли из записанной ветки книги!\n\nТренер переходит в режим свободной партии с ботом — продолжайте игру!")
+                                    break
+                                cw_msg = cw_msg.parent()
+                    if piece["type"] == "K" and abs(c - sc) == 2:
+                        home_row = 7 if my_color == "white" else 0
+                        rf_c, rt_c = (7, 5) if c == 6 else (0, 3)
+                        for p in self.pieces:
+                            if p["type"] == "R" and p["color"] == my_color and tuple(p["pos"]) == (home_row, rf_c):
+                                p["pos"] = (home_row, rt_c)
+                                break
+                    had_cap = any(p["color"] == opp_color and tuple(p["pos"]) == (r, c) for p in self.pieces)
+                    self.pieces = [p for p in self.pieces if not (p["color"] == opp_color and tuple(p["pos"]) == (r, c))]
+                    if piece["type"] == "P" and r in (0, 7):
+                        piece["type"] = "Q"
+                    self.selected_piece_idx = None
+                    self.last_moved_sq = (r, c)
+                    self._record_history()
+                    play_sound("capture" if had_cap else ("check" if self.is_king_in_check(opp_color) else "move"))
+                    if self.on_move_made:
+                        self.on_move_made(self.moves)
+                    self.update()
+                    bmap_after = {tuple(p["pos"]): (p["color"], p["type"]) for p in self.pieces}
+                    if not get_legal_moves(bmap_after, opp_color):
+                        self.is_finished = True
+                        self.bot_freeplay_mode = False
+                        play_sound("win")
+                        self.trigger_victory_confetti()
+                        curr = self.parent()
+                        while curr is not None:
+                            if hasattr(curr, "win_label"):
+                                curr.win_label.setText("🏆 Победа в партии против бота!" if _in_check(bmap_after, opp_color) else "🤝 Ничья (пат)!")
+                                curr.win_label.show()
+                                break
+                            curr = curr.parent()
+                        return
+                    self._bot_thinking = True
+                    def _do_bot_reply(oc=opp_color, mc=my_color):
+                        self._bot_thinking = False
+                        if not getattr(self, "bot_freeplay_mode", False) or self.is_finished:
+                            return
+                        FILES_B = "abcdefgh"
+                        my_u = f"{FILES_B[sc]}{8 - sr}{FILES_B[c]}{8 - r}"
+                        if not getattr(self, "_sparring_uci_hist", None) or self._sparring_uci_hist[-1] != my_u:
+                            self._sparring_uci_hist.append(my_u)
+                        import random as _rnd
+                        from models import TOPICS as _ALL_T
+                        from sparring_engine import build_opening_tree
+                        cur_top = None
+                        cw_t = self.parent()
+                        while cw_t is not None:
+                            if getattr(cw_t, "current_topic", None):
+                                cur_top = cw_t.current_topic
+                                break
+                            cw_t = cw_t.parent()
+                        tid_key = cur_top.get("id", "all") if cur_top else "all"
+                        if not hasattr(self, "_cached_op_trees"):
+                            self._cached_op_trees = {}
+                        if tid_key not in self._cached_op_trees:
+                            if tid_key.startswith("sparring_only_"):
+                                orig_id = tid_key.replace("sparring_only_", "", 1)
+                                src_topics = [t for t in _ALL_T if t.get("id") == orig_id]
+                            else:
+                                src_topics = _ALL_T
+                            self._cached_op_trees[tid_key] = build_opening_tree(src_topics)
+                        from sparring_engine import board_signature as _bsig2
+                        tree_opts = self._cached_op_trees[tid_key].get(_bsig2(bmap_after), [])
+                        if not getattr(self, "_sparring_bot_phase", False) and tree_opts:
+                            chosen = _rnd.choice(tree_opts)
+                            rep_u, op_lbl = chosen[0], chosen[1]
+                            op_side = chosen[2] if len(chosen) > 2 else mc
+                            self._sparring_uci_hist.append(rep_u)
+                            bm = [[8 - int(rep_u[1]), FILES_B.index(rep_u[0])], [8 - int(rep_u[3]), FILES_B.index(rep_u[2])]]
+                            header_txt = f"📖 Дебют: {op_lbl}" if op_side == mc else f"📖 Соперник играет: {op_lbl}"
+                            bmap_next = dict(bmap_after)
+                            _mf, _mt = tuple(bm[0]), tuple(bm[1])
+                            if _mf in bmap_next: bmap_next[_mt] = bmap_next.pop(_mf)
+                            next_opts = self._cached_op_trees[tid_key].get(_bsig2(bmap_next), [])
+                            cw2 = self.parent()
+                            while cw2 is not None:
+                                if hasattr(cw2, "rule_label"):
+                                    if next_opts:
+                                        cw2.rule_label.setText(f"{header_txt}\n\nВы в дебютной книге! Продолжайте развитие по плану.")
+                                    else:
+                                        cw2.rule_label.setText(f"🎯 Ветка пройдена! ({op_lbl})\n\nВыберите: перейти к следующему спаррингу или доиграть партию с ботом!")
+                                        if hasattr(cw2, "show_sparring_branch_choice"):
+                                            cw2.show_sparring_branch_choice(op_lbl)
+                                    break
+                                cw2 = cw2.parent()
+                        elif not getattr(self, "_sparring_bot_phase", False) and not tree_opts:
+                            cw2 = self.parent()
+                            while cw2 is not None:
+                                if hasattr(cw2, "show_sparring_branch_choice"):
+                                    cw2.show_sparring_branch_choice("Дебютная ветка завершена")
+                                    break
+                                cw2 = cw2.parent()
+                            return
+                        else:
+                            bm = find_bot_move(self.pieces, oc, depth=2)
+                            if bm:
+                                rep_u = f"{FILES_B[bm[0][1]]}{8 - bm[0][0]}{FILES_B[bm[1][1]]}{8 - bm[1][0]}"
+                                self._sparring_uci_hist.append(rep_u)
+                        if not bm:
+                            self.is_finished = True
+                            self.bot_freeplay_mode = False
+                            play_sound("win")
+                            return
+                        bsf, bst = tuple(bm[0]), tuple(bm[1])
+                        bcap = any(p["color"] == mc and tuple(p["pos"]) == bst for p in self.pieces)
+                        self.pieces = [p for p in self.pieces if not (p["color"] == mc and tuple(p["pos"]) == bst)]
+                        for p in self.pieces:
+                            if tuple(p["pos"]) == bsf:
+                                self._start_move_animation(p["pos"], bst)
+                                p["pos"] = bst
+                                if p["type"] == "P" and bst[0] in (0, 7):
+                                    p["type"] = "Q"
+                                break
+                        self.last_moved_sq = bst
+                        self._record_history()
+                        play_sound("capture" if bcap else ("check" if self.is_king_in_check(mc) else "move"))
+                        self.update()
+                        bmap_pl = {tuple(p["pos"]): (p["color"], p["type"]) for p in self.pieces}
+                        if not get_legal_moves(bmap_pl, mc):
+                            self.is_finished = True
+                            self.bot_freeplay_mode = False
+                            curr = self.parent()
+                            while curr is not None:
+                                if hasattr(curr, "lose_label"):
+                                    curr.lose_label.setText("Бот поставил мат! Нажмите «Следующий спарринг»." if _in_check(bmap_pl, mc) else "Ничья (пат)!")
+                                    curr.lose_label.show()
+                                    break
+                                curr = curr.parent()
+                    QTimer.singleShot(320, _do_bot_reply)
+                    return
 
                 # Если в задаче есть пошаговый сценарий
                 if self.script:
