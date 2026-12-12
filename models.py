@@ -1,7 +1,27 @@
 import json
 import os
 
-PROGRESS_FILE = "progress.json"
+import sys
+
+def get_app_dir():
+    if getattr(sys, "frozen", False):
+        exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+        if os.path.isdir(os.path.join(exe_dir, "data")) or os.path.isdir(os.path.join(exe_dir, "assets")):
+            return exe_dir
+        return getattr(sys, "_MEIPASS", exe_dir)
+    return os.path.dirname(os.path.abspath(__file__))
+
+def get_progress_path():
+    if getattr(sys, "frozen", False):
+        appdata = os.environ.get("APPDATA") or os.path.expanduser("~")
+        user_dir = os.path.join(appdata, "WinChess")
+        os.makedirs(user_dir, exist_ok=True)
+        return os.path.join(user_dir, "progress.json")
+    return os.path.join(get_app_dir(), "progress.json")
+
+APP_DIR = get_app_dir()
+PROGRESS_FILE = get_progress_path()
+
 
 THEME = {
     "bg": "#f6f7f9",
@@ -228,7 +248,7 @@ def get_available_piece_sets():
 
     }
     sets = [{"id": "unicode", "name": "Классические символы (Unicode)", "path": None}]
-    base_dir = os.path.dirname(os.path.abspath(__file__))
+    base_dir = get_app_dir()
     pieces_dir = os.path.join(base_dir, "assets", "pieces")
     if not os.path.isdir(pieces_dir):
         pieces_dir = os.path.join(os.path.dirname(base_dir), "assets", "pieces")
@@ -245,7 +265,7 @@ def get_available_piece_sets():
 
 def get_available_svg_boards():
     """Сканирует папку assets/boards/ и возвращает список кастомных SVG-досок."""
-    base_dir = os.path.dirname(os.path.abspath(__file__))
+    base_dir = get_app_dir()
     boards_dirs = [
         os.path.join(base_dir, "assets", "boards"),
         os.path.join(os.path.dirname(base_dir), "assets", "boards"),
@@ -296,7 +316,7 @@ def _lists_to_tuples(obj):
 
 
 def load_topics_from_json():
-    base_dir = os.path.dirname(os.path.abspath(__file__))
+    base_dir = get_app_dir()
     data_dir = os.path.join(base_dir, "data")
     if not os.path.isdir(data_dir):
         data_dir = os.path.join(os.path.dirname(base_dir), "data")
@@ -314,11 +334,16 @@ def load_topics_from_json():
 
 
 TOPICS = load_topics_from_json()
+try:
+    from sparring_engine import build_sparring_topics
+    TOPICS.extend(build_sparring_topics(TOPICS))
+except Exception as _sp_err:
+    print("Warning sparring_engine:", _sp_err)
 
 
 class ProgressManager:
     def __init__(self):
-        base_dir = os.path.dirname(os.path.abspath(__file__))
+        base_dir = get_app_dir()
         self.filepath = os.path.join(base_dir, PROGRESS_FILE)
         self.data = {"solved": {}, "settings": {}}
         if os.path.isfile(self.filepath):
@@ -413,7 +438,7 @@ import hashlib
 import platform
 import uuid
 
-PUBLIC_MODULUS_N = 43969002679517427381845889311
+PUBLIC_MODULUS_N = 147762216735481882493879
 PUBLIC_EXPONENT_E = 65537
 
 def get_device_id():
@@ -472,7 +497,7 @@ RANKS_TABLE = [
     (170, "Гроссмейстер", "#eab308"),
 ]
 
-CREATOR_DEVICE_HASH = "7d7180d63fd04632fdd23a7155b42c620db84461dd0f3bc6073c3d8c44e55a5c"
+CREATOR_DEVICE_HASH = "adcf3deb858ce70ca7b542a042ef7d6fbb15119d6b464e65627214c4e82129fe"
 
 def is_creator_device():
     dev_id = get_device_id()
