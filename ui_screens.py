@@ -193,7 +193,7 @@ class CatalogScreen(QWidget):
                 badge.setFixedSize(56, 56)
                 badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 badge.setStyleSheet(f"background: {THEME['accent_light']}; border-radius: 14px; border: 1px solid {THEME['border']};")
-                base_dir = os.path.dirname(os.path.abspath(__file__))
+                from models import get_app_dir as _gad; base_dir = _gad()
                 piece_set = THEME.get("piece_set", "cburnett")
                 if piece_set == "unicode":
                     piece_set = "cburnett"
@@ -261,7 +261,67 @@ class CatalogScreen(QWidget):
                 self.grid.addWidget(card, (i // 3) + 1, i % 3)
             return
 
-        filtered_topics = [t for t in TOPICS if t.get("section", "basics") == self.current_section]
+        if self.current_section == "sparring" and getattr(self, "sparring_picker_mode", False):
+            sp_side = getattr(self, "sparring_picker_side", None)
+            if sp_side is None:
+                back_sp = QPushButton("← Назад в меню спарринга")
+                back_sp.setCursor(Qt.CursorShape.PointingHandCursor)
+                back_sp.setStyleSheet(f"background: {THEME['card_bg']}; color: {THEME['text_main']}; font-weight: 700; padding: 8px 16px; border-radius: 8px; border: 1px solid {THEME['border']};")
+                back_sp.clicked.connect(lambda: (setattr(self, "sparring_picker_mode", False), self.refresh()))
+                self.grid.addWidget(back_sp, 0, 0, 1, 2, alignment=Qt.AlignmentFlag.AlignLeft)
+                is_rgb = (THEME["bg"] == "#0b0816")
+                for col_idx, (sk, s_title, s_desc) in enumerate([
+                    ("white", "Спарринг за белых", "Выберите любой дебют за белых и отработайте его случайные ветки без подсказок!"),
+                    ("black", "Спарринг за чёрных", "Выберите любую защиту за чёрных — соперник сделает 1-й ход, а вы проведёте свою схему!"),
+                ]):
+                    box = QFrame()
+                    box.setCursor(Qt.CursorShape.PointingHandCursor)
+                    box.setMinimumHeight(230)
+                    b_css = "border-width: 2px; border-style: solid; border-top-color: #ff0055; border-right-color: #00f5d4; border-bottom-color: #22c55e; border-left-color: #a855f7;" if is_rgb else f"border: 1px solid {THEME['border']};"
+                    box.setStyleSheet(f"QFrame {{ background: {THEME['card_bg']}; {b_css} border-radius: 16px; }}")
+                    b_lay = QVBoxLayout(box)
+                    b_lay.setContentsMargins(22, 20, 22, 20)
+                    b_lay.setSpacing(12)
+                    top_r = QHBoxLayout()
+                    ico = QLabel("♔" if sk == "white" else "♚")
+                    ico.setStyleSheet(f"font-size: 32px; color: {'#00f5d4' if sk == 'white' else '#ec4899'}; background: transparent; border: none;")
+                    lbl_t = QLabel(s_title)
+                    lbl_t.setStyleSheet(f"font-size: 20px; font-weight: 800; color: {THEME['text_main']}; background: transparent; border: none;")
+                    top_r.addWidget(ico)
+                    top_r.addWidget(lbl_t, 1)
+                    b_lay.addLayout(top_r)
+                    lbl_d = QLabel(s_desc)
+                    lbl_d.setWordWrap(True)
+                    lbl_d.setStyleSheet(f"font-size: 14px; color: {THEME['text_muted']}; background: transparent; border: none;")
+                    b_lay.addWidget(lbl_d)
+                    b_lay.addStretch()
+                    btn_go = QPushButton("Выбрать дебют →")
+                    btn_go.setCursor(Qt.CursorShape.PointingHandCursor)
+                    btn_go.setStyleSheet(f"background: {THEME['accent']}; color: white; font-weight: 700; padding: 10px 18px; border-radius: 10px; border: none;")
+                    btn_go.clicked.connect(lambda checked=False, s=sk: (setattr(self, "sparring_picker_side", s), self.refresh()))
+                    box.mousePressEvent = lambda ev, s=sk: (setattr(self, "sparring_picker_side", s), self.refresh(), None)[-1]
+                    b_lay.addWidget(btn_go)
+                    self.grid.addWidget(box, 1, col_idx)
+                return
+
+            back_sp = QPushButton("← Назад к выбору цвета (Белые / Чёрные)")
+            back_sp.setCursor(Qt.CursorShape.PointingHandCursor)
+            back_sp.setStyleSheet(f"background: {THEME['card_bg']}; color: {THEME['text_main']}; font-weight: 700; padding: 8px 16px; border-radius: 8px; border: 1px solid {THEME['border']};")
+            back_sp.clicked.connect(lambda: (setattr(self, "sparring_picker_side", None), self.refresh()))
+            self.grid.addWidget(back_sp, 0, 0, 1, 3, alignment=Qt.AlignmentFlag.AlignLeft)
+            filtered_topics = [
+                t for t in TOPICS
+                if t.get("section") == "sparring" and t.get("is_sub_sparring") and t.get("side", "white") == sp_side
+            ]
+            for i, topic in enumerate(filtered_topics):
+                card = self.create_topic_card(topic)
+                self.grid.addWidget(card, (i // 3) + 1, i % 3)
+            return
+
+        filtered_topics = [
+            t for t in TOPICS
+            if t.get("section", "basics") == self.current_section and not t.get("is_sub_sparring")
+        ]
         for i, topic in enumerate(filtered_topics):
             card = self.create_topic_card(topic)
             self.grid.addWidget(card, i // 3, i % 3)
@@ -318,7 +378,7 @@ class CatalogScreen(QWidget):
 
         t_id = topic.get("id", "").lower()
         t_title = topic.get("title", "").lower()
-        base_dir = os.path.dirname(os.path.abspath(__file__))
+        from models import get_app_dir as _gad; base_dir = _gad()
         piece_set = THEME.get("piece_set", "cburnett")
         if piece_set == "unicode":
             piece_set = "cburnett"
@@ -564,6 +624,97 @@ class CatalogScreen(QWidget):
                 _paste_piece("bP", 0, 0)
                 _paste_piece("wP", 2, 2)
                 _arrow(0, 0, 1, 1, "#16a34a")
+            elif kind == "ruy_lopez":
+                # Испанская партия: слон b5 связывает коня c6 с чёрным королём
+                _paste_piece("bK", 0, 2)
+                _paste_piece("bN", 1, 1)
+                _paste_piece("wB", 2, 0)
+                _arrow(2, 0, 1, 1, "#16a34a")
+                _arrow(1, 1, 0, 2, "#ef4444")
+            elif kind == "london":
+                # Лондонская система: слон f4 и крепкая пешечная пирамида d4-e3
+                _cell_box(0, 1, "#16a34a")
+                _paste_piece("wB", 1, 2)
+                _paste_piece("wP", 1, 1)
+                _paste_piece("wP", 2, 2)
+                _arrow(1, 2, 0, 1, "#16a34a")
+            elif kind == "french":
+                # Французская защита: пешечный клин e6-d5 атакует белую пешку e4
+                _cell_box(2, 2, "#ef4444")
+                _paste_piece("bP", 0, 2)
+                _paste_piece("bP", 1, 1)
+                _paste_piece("wP", 2, 2)
+                _arrow(1, 1, 2, 2, "#16a34a")
+            elif kind == "morra":
+                # Гамбит Морра: жертва пешки c3 ради вскрытия линий
+                _paste_piece("bP", 1, 1)
+                _paste_piece("wP", 2, 0)
+                _paste_piece("wN", 2, 1)
+                _arrow(2, 0, 1, 1, "#16a34a")
+            elif kind == "vienna":
+                # Венский гамбит: конь c3 прикрывает удар пешкой f4
+                _paste_piece("wN", 2, 0)
+                _paste_piece("wP", 1, 2)
+                _paste_piece("bP", 0, 1)
+                _arrow(1, 2, 0, 1, "#16a34a")
+            elif kind == "scotch":
+                # Шотландский гамбит: прорыв пешкой d4 при поддержке коня и слона
+                _paste_piece("wN", 2, 2)
+                _paste_piece("wB", 2, 0)
+                _paste_piece("wP", 1, 1)
+                _arrow(1, 1, 0, 1, "#16a34a")
+            elif kind == "benko":
+                # Волжский гамбит: фланговый таран пешками b5-a6
+                _paste_piece("bP", 0, 0)
+                _paste_piece("bP", 1, 1)
+                _paste_piece("wP", 2, 2)
+                _arrow(1, 1, 2, 2, "#16a34a")
+                _arrow(0, 0, 1, 0, "#16a34a")
+            elif kind == "budapest":
+                # Будапештский гамбит: конь f6 и пешка e5 атакуют центр
+                _paste_piece("bN", 0, 2)
+                _paste_piece("bP", 1, 1)
+                _paste_piece("wP", 2, 0)
+                _arrow(1, 1, 2, 0, "#16a34a")
+            elif kind == "albin":
+                # Контргамбит Альбина: встречный прорыв чёрной пешки e5
+                _paste_piece("bP", 0, 2)
+                _paste_piece("wP", 1, 1)
+                _paste_piece("wP", 1, 0)
+                _arrow(0, 2, 1, 1, "#16a34a")
+            elif kind == "sparring_white":
+                # Спарринг за белых: атака белого коня и слона
+                _paste_piece("wN", 2, 1)
+                _paste_piece("wB", 2, 0)
+                _paste_piece("bK", 0, 2)
+                _arrow(2, 1, 0, 2, "#16a34a")
+            elif kind == "sparring_black":
+                # Спарринг за чёрных: контратака чёрного коня и слона
+                _paste_piece("bN", 0, 1)
+                _paste_piece("bB", 0, 2)
+                _paste_piece("wK", 2, 0)
+                _arrow(0, 1, 2, 0, "#ef4444")
+            elif kind == "sparring_streak":
+                # Рейтинговая серия: встречная дуэль ферзей в центре
+                _cell_box(1, 1, "#f59e0b")
+                _paste_piece("wQ", 2, 0)
+                _paste_piece("bQ", 0, 2)
+                _arrow(2, 0, 1, 1, "#16a34a")
+                _arrow(0, 2, 1, 1, "#ef4444")
+            elif kind == "sparring_pick":
+                # Спарринг выбранного дебюта: точечный прицел по центру
+                _cell_box(1, 1, "#16a34a")
+                _paste_piece("wB", 2, 0)
+                _paste_piece("wN", 2, 2)
+                _arrow(2, 0, 1, 1, "#16a34a")
+                _arrow(2, 2, 1, 1, "#16a34a")
+            elif kind == "middlegame":
+                # Основы миттельшпиля: захват открытой вертикали ладьёй
+                _cell_box(0, 1, "#16a34a")
+                _paste_piece("wR", 2, 1)
+                _paste_piece("wP", 2, 0)
+                _paste_piece("bP", 0, 2)
+                _arrow(2, 1, 0, 1, "#16a34a")
 
             p.end()
             return pm
@@ -616,6 +767,34 @@ class CatalogScreen(QWidget):
             diag_kind = "caro_kann"
         elif "сицилиан" in t_title or "sicilian" in t_id:
             diag_kind = "sicilian"
+        elif "испанск" in t_title or "ruy" in t_id:
+            diag_kind = "ruy_lopez"
+        elif "лондон" in t_title or "london" in t_id:
+            diag_kind = "london"
+        elif "француз" in t_title or "french" in t_id:
+            diag_kind = "french"
+        elif "морра" in t_title or "morra" in t_id:
+            diag_kind = "morra"
+        elif "венск" in t_title or "vienna" in t_id:
+            diag_kind = "vienna"
+        elif "шотланд" in t_title or "scotch" in t_id:
+            diag_kind = "scotch"
+        elif "волжск" in t_title or "benko" in t_id:
+            diag_kind = "benko"
+        elif "будапешт" in t_title or "budapest" in t_id:
+            diag_kind = "budapest"
+        elif "альбин" in t_title or "albin" in t_id:
+            diag_kind = "albin"
+        elif "sparring_random_white" in t_id:
+            diag_kind = "sparring_white"
+        elif "sparring_random_black" in t_id:
+            diag_kind = "sparring_black"
+        elif "sparring_rating_streak" in t_id or "серия" in t_title:
+            diag_kind = "sparring_streak"
+        elif "sparring_choose_opening" in t_id or "выбранного дебюта" in t_title:
+            diag_kind = "sparring_pick"
+        elif "миттельшпил" in t_title or "middlegame" in t_id:
+            diag_kind = "middlegame"
         elif "итальян" in t_title and ("чёрн" in t_title or "black" in t_id):
             diag_kind = "italian_black"
         elif "итальян" in t_title or "italian" in t_id:
@@ -702,7 +881,8 @@ class CatalogScreen(QWidget):
             }}
         """)
         
-        count = QPushButton(f"{len(topic['tasks'])} задач")
+        count_text = "Бесконечный спарринг" if topic.get("section") == "sparring" else f"{len(topic['tasks'])} задач"
+        count = QPushButton(count_text)
         count.setFlat(True)
         count.setEnabled(False)
         count.setStyleSheet(f"""
@@ -1079,11 +1259,20 @@ class BoardScreen(QWidget):
             nav_row.addStretch()
             right_content_layout.addLayout(nav_row)
 
-            # --- Кнопка "Сбросить" ---
+            # --- Кнопки "Подсказка" и "Сбросить" ---
+            action_row = QHBoxLayout()
+            action_row.setSpacing(10)
+            self.hint_btn = QPushButton("💡 Подсказка")
+            self.hint_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.hint_btn.clicked.connect(self.board_widget.request_hint)
+
             self.reset_btn = QPushButton("Сбросить")
             self.reset_btn.setCursor(Qt.CursorShape.PointingHandCursor)
             self.reset_btn.clicked.connect(self.reset_task)
-            right_content_layout.addWidget(self.reset_btn)
+
+            action_row.addWidget(self.hint_btn, 1)
+            action_row.addWidget(self.reset_btn, 1)
+            right_content_layout.addLayout(action_row)
 
             right_content_layout.addStretch()
 
@@ -1101,9 +1290,15 @@ class BoardScreen(QWidget):
             self.next_btn.hide()
             self.next_btn.clicked.connect(self.on_next)
 
+            self.bot_play_btn = QPushButton("Доиграть партию с ботом 🤖")
+            self.bot_play_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.bot_play_btn.hide()
+            self.bot_play_btn.clicked.connect(self.start_bot_freeplay)
+
             right_content_layout.addWidget(self.win_label)
             right_content_layout.addWidget(self.lose_label)
             right_content_layout.addWidget(self.next_btn)
+            right_content_layout.addWidget(self.bot_play_btn)
 
             # 3.2. Оборачиваем контент в QScrollArea
             right_scroll = QScrollArea()
@@ -1194,6 +1389,17 @@ class BoardScreen(QWidget):
                 }}
                 QPushButton:hover {{ border-color: {THEME['accent']}; color: {THEME['accent']}; }}
             """)
+            self.hint_btn.setStyleSheet(f"""
+                QPushButton {{
+                    background: transparent;
+                    border: 1px solid {THEME['border']};
+                    border-radius: 6px;
+                    padding: 8px 16px;
+                    color: {THEME['text_main']};
+                    font-weight: bold;
+                }}
+                QPushButton:hover {{ border-color: {THEME['accent']}; color: {THEME['accent']}; }}
+            """)
 
             self.win_label.setStyleSheet(
                 f"QLabel {{ background: {THEME['accent_light']}; color: {THEME['text_main']}; "
@@ -1264,6 +1470,22 @@ class BoardScreen(QWidget):
             self.par_label.setText(f"Минимум ходов: {task['par']}")
             self.update_moves_label(task["max_moves"])
             self.update_stars_label(len(task["stars"]))
+        if topic.get("section") == "sparring":
+            self.board_widget.bot_freeplay_mode = True
+            self.board_widget.max_moves = 999
+            self.board_widget.show_coach_arrow = False
+            self.board_widget._memory_round_pending = False
+            self.par_label.hide()
+            self.moves_left_label.hide()
+            self.stars_left_label.hide()
+            self.next_btn.setText("Следующий спарринг →")
+            self.next_btn.hide()
+            if hasattr(self, "bot_play_btn"):
+                self.bot_play_btn.hide()
+            self.rule_label.setText(
+                f"⚔️ {topic.get('title', 'Дебютный спарринг')}\n\n"
+                "Свободная боевая партия против тренера! Ходите любыми своими фигурами по правилам шахмат."
+            )
         
         # Передаём в доску
         self.board_widget.set_task(
@@ -1316,8 +1538,46 @@ class BoardScreen(QWidget):
         self.update_stars_label(0)
         if self.current_topic and self.current_task:
             self.progress_mgr.mark_solved(self.current_topic["id"], self.current_task["id"])
+            if self.current_topic.get("section") == "sparring":
+                streak = getattr(self, "_sparring_streak", 0) + 1
+                self._sparring_streak = streak
+                op_name = self.current_task.get("sparring_opening_name", "Дебютная ветка")
+                self.win_label.setText(f"🎯 Дебют пройден! (Серия: {streak})\nВариант: {op_name}")
+                self.next_btn.setText("Следующий спарринг →")
+                if hasattr(self, "bot_play_btn"):
+                    self.bot_play_btn.setStyleSheet(f"QPushButton {{ background: {THEME['card_bg']}; color: {THEME['text_main']}; border: 2px solid {THEME['accent']}; border-radius: 6px; padding: 10px 16px; font-weight: bold; }} QPushButton:hover {{ background: {THEME['accent_light']}; }}")
+                    self.bot_play_btn.show()
+
+    def show_sparring_branch_choice(self, op_name=""):
+        self.board_widget.is_finished = True
+        self.win_label.setText(f"🎯 Ветка дебюта пройдена!\n{op_name}")
+        self.win_label.show()
+        self.next_btn.setText("Следующий спарринг →")
+        self.next_btn.show()
+        if hasattr(self, "bot_play_btn"):
+            self.bot_play_btn.setStyleSheet(f"QPushButton {{ background: {THEME['card_bg']}; color: {THEME['text_main']}; border: 2px solid {THEME['accent']}; border-radius: 6px; padding: 10px 16px; font-weight: bold; }} QPushButton:hover {{ background: {THEME['accent_light']}; }}")
+            self.bot_play_btn.show()
+
+    def start_bot_freeplay(self):
+        if hasattr(self, "bot_play_btn"):
+            self.bot_play_btn.hide()
+        self.next_btn.hide()
+        self.win_label.hide()
+        self.lose_label.hide()
+        self.board_widget.is_finished = False
+        self.board_widget.is_lost = False
+        self.board_widget.bot_freeplay_mode = True
+        self.board_widget._sparring_bot_phase = True
+        self.rule_label.setText("🤖 Режим доигрывания с ботом!\n\nДебют завершён — доведите полученную позицию до победы!")
+        self.board_widget.update()
 
     def handle_lose(self):
+        if self.current_topic and self.current_topic.get("section") == "sparring" and self.current_task:
+            self._sparring_streak = 0
+            op_name = self.current_task.get("sparring_opening_name", "")
+            self.lose_label.setText(f"Ошибка в дебюте! Серия сброшена.\nРазыгрывался: {op_name}")
+            self.next_btn.setText("Следующий спарринг →")
+            self.next_btn.hide()
         self.lose_label.show()
         self.update_moves_label(0)
 
