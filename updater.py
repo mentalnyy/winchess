@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 import zipfile
 
-# Укажите ваш логин на GitHub и название репозитория после публикации:
+
 GITHUB_USER = "mentalnyy"
 GITHUB_REPO = "winchess"
 GITHUB_BRANCH = "main"
