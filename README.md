@@ -44,7 +44,7 @@
 1. Убедитесь, что установлен **Python 3.10** или новее.
 2. Клонируйте репозиторий:
    ```bash
-   git clone https://github.com
+   git clone https:/github.com/mentalnyy/winchess
    cd winchess
    ```
 3. Установите графическую библиотеку:
